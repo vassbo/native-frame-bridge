@@ -179,6 +179,7 @@ class SpoutVideoSender : public IVideoSender {
   std::string name_;
   std::mutex mutex_;
   bool destroyed_ = false;
+  uint32_t receivedCount_ = 0;
   ComPtr<ID3D11Device> device_;
   ComPtr<ID3D11DeviceContext> context_;
   ComPtr<ID3D11Texture2D> uploadTex_;
@@ -209,9 +210,9 @@ class SpoutVideoReceiver : public IVideoReceiver {
       unsigned int width = receiver_.GetSenderWidth();
       unsigned int height = receiver_.GetSenderHeight();
       if (width == 0 || height == 0) {
-        // Trigger connection check
-        unsigned char dummy[4] = {};
-        receiver_.ReceiveImage(dummy, 1, 1, false, false);
+        // Trigger SpoutDX ReceiveImage connection & staging texture creation
+        receiver_.ReceiveImage(nullptr, 0, 0, false, false);
+        receiver_.IsUpdated();
         width = receiver_.GetSenderWidth();
         height = receiver_.GetSenderHeight();
       }
@@ -225,13 +226,16 @@ class SpoutVideoReceiver : public IVideoReceiver {
         out.data.resize(static_cast<size_t>(width) * height * 4);
         if (receiver_.ReceiveImage(out.data.data(), width, height, false, false)) {
           if (receiver_.IsUpdated()) {
-            // First ReceiveImage after connect/resize only signals the new dimensions;
-            // call ReceiveImage again to actually read the pixel data.
-            if (receiver_.ReceiveImage(out.data.data(), width, height, false, false)) {
+            // Staging textures were just (re)created; wait for next frame
+            continue;
+          }
+          if (receiver_.IsFrameNew()) {
+            receivedCount_++;
+            // SpoutDX double-buffers staging textures; the first frame primes staging[0]
+            // while reading an empty staging[1], so wait for the second frame.
+            if (receivedCount_ >= 2) {
               return true;
             }
-          } else {
-            return true;
           }
         }
       }
@@ -254,6 +258,7 @@ class SpoutVideoReceiver : public IVideoReceiver {
   std::string senderName_;
   std::mutex mutex_;
   bool destroyed_ = false;
+  uint32_t receivedCount_ = 0;
   ComPtr<ID3D11Device> device_;
   ComPtr<ID3D11DeviceContext> context_;
   spoutDX receiver_;
