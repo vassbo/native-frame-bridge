@@ -105,7 +105,7 @@ jobs:
               run: npm run build:ts
 
             - name: Create N-API prebuild tarball
-              run: npx prebuild -r napi --arch=${{ matrix.arch }} --strip
+              run: npx prebuild -r napi -t 8 --arch=${{ matrix.arch }} --strip
 
             - name: Upload prebuild archive to GitHub Release
               uses: softprops/action-gh-release@v2
