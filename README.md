@@ -2,11 +2,11 @@
 
 Cross-platform Node.js and Electron video texture output package for streaming frames to native OS texture-sharing protocols with zero-copy GPU handle support and raw pixel buffer fallback.
 
-| Platform    | Architectures  | Protocol     | Backend                                                |
-| ----------- | -------------- | ------------ | ------------------------------------------------------ |
-| **Windows** | `x64`, `arm64` | **Spout2**   | DirectX 11 (`SpoutDX`, statically linked)              |
-| **macOS**   | `x64`, `arm64` | **Syphon**   | Metal / `IOSurface` (`Syphon.framework` bundled)       |
-| **Linux**   | `x64`, `arm64` | **PipeWire** | `libpipewire-0.3` (`dlopen` at runtime, DMA-BUF & SHM) |
+| Platform    | Architectures  | Protocol                                                     | Backend                                                |
+| ----------- | -------------- | ------------------------------------------------------------ | ------------------------------------------------------ |
+| **Windows** | `x64`, `arm64` | **[Spout2](https://github.com/leadedge/Spout2)**             | DirectX 11 (`SpoutDX`, statically linked)              |
+| **macOS**   | `x64`, `arm64` | **[Syphon](https://github.com/Syphon/Syphon-Framework)**     | Metal / `IOSurface` (`Syphon.framework` bundled)       |
+| **Linux**   | `x64`, `arm64` | **[PipeWire](https://pipewire.org/)**                        | `libpipewire-0.3` (`dlopen` at runtime, DMA-BUF & SHM) |
 
 ---
 
