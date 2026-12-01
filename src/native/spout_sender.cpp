@@ -224,7 +224,15 @@ class SpoutVideoReceiver : public IVideoReceiver {
                          : PixelFormat::BGRA;
         out.data.resize(static_cast<size_t>(width) * height * 4);
         if (receiver_.ReceiveImage(out.data.data(), width, height, false, false)) {
-          return true;
+          if (receiver_.IsUpdated()) {
+            // First ReceiveImage after connect/resize only signals the new dimensions;
+            // call ReceiveImage again to actually read the pixel data.
+            if (receiver_.ReceiveImage(out.data.data(), width, height, false, false)) {
+              return true;
+            }
+          } else {
+            return true;
+          }
         }
       }
       std::this_thread::sleep_for(std::chrono::milliseconds(10));
