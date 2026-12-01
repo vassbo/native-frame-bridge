@@ -402,10 +402,26 @@ class PipeWireVideoReceiver : public IVideoReceiver {
     if (!param || id != SPA_PARAM_Format) return;
     struct spa_video_info_raw info = {};
     if (spa_format_video_raw_parse(param, &info) >= 0) {
-      std::lock_guard<std::mutex> lock(self->frameMutex_);
-      self->width_ = info.size.width;
-      self->height_ = info.size.height;
-      self->format_ = (info.format == SPA_VIDEO_FORMAT_RGBA) ? PixelFormat::RGBA : PixelFormat::BGRA;
+      {
+        std::lock_guard<std::mutex> lock(self->frameMutex_);
+        self->width_ = info.size.width;
+        self->height_ = info.size.height;
+        self->format_ = (info.format == SPA_VIDEO_FORMAT_RGBA) ? PixelFormat::RGBA : PixelFormat::BGRA;
+      }
+
+      uint8_t buffer[1024];
+      struct spa_pod_builder b = SPA_POD_BUILDER_INIT(buffer, sizeof(buffer));
+      const struct spa_pod* params[1];
+      uint32_t size = info.size.width * info.size.height * 4;
+      params[0] = static_cast<const struct spa_pod*>(spa_pod_builder_add_object(
+          &b,
+          SPA_TYPE_OBJECT_ParamBuffers, SPA_PARAM_Buffers,
+          SPA_PARAM_BUFFERS_buffers, SPA_POD_CHOICE_RANGE_Int(4, 2, 8),
+          SPA_PARAM_BUFFERS_blocks, SPA_POD_Int(1),
+          SPA_PARAM_BUFFERS_size, SPA_POD_Int(static_cast<int32_t>(size)),
+          SPA_PARAM_BUFFERS_stride, SPA_POD_Int(static_cast<int32_t>(info.size.width * 4)),
+          SPA_PARAM_BUFFERS_dataType, SPA_POD_CHOICE_FLAGS_Int(1 << SPA_DATA_MemPtr)));
+      self->api_.pw_stream_update_params(self->stream_, params, 1);
     }
   }
 

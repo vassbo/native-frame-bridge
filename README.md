@@ -52,12 +52,12 @@ sender.send({
 sender.destroy()
 ```
 
-### Sending a zero-copy GPU texture handle (e.g. Electron OSR)
+### Sending a zero-copy GPU texture handle
 
 ```ts
 import { createSender } from "native-frame-bridge"
 
-const sender = createSender({ name: "Electron OSR" })
+const sender = createSender({ name: "MyApp GPU Output" })
 
 // Windows: DX11 shared texture HANDLE (Buffer | bigint | number)
 // macOS:   IOSurfaceID (number) or IOSurfaceRef pointer (Buffer | bigint)

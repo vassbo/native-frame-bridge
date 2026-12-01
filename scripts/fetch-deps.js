@@ -8,7 +8,7 @@ async function main() {
     if (process.platform === "win32") {
         await fetchSpout()
     } else if (process.platform === "darwin") {
-        fetchSyphon()
+        await fetchSyphon()
     } else if (process.platform === "linux") {
         checkPipeWire()
     }
