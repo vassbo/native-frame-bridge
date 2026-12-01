@@ -29,7 +29,6 @@
         "build:native": "node scripts/fetch-deps.js && node-gyp rebuild",
         "build": "npm run build:ts && npm run build:native",
         "postinstall": "prebuild-install || (node scripts/fetch-deps.js && node-gyp rebuild)",
-        "build:prebuild": "prebuild -r napi -t 8 --strip",
         "test": "vitest run",
         "test:unit": "vitest run test/unit.test.ts",
         "test:loopback": "vitest run test/loopback.test.ts",
@@ -46,11 +45,10 @@
     },
     "devDependencies": {
         "@types/node": "^22.20.7",
-        "node-gyp": "^11.0.0",
-        "prebuild": "^13.0.1",
+        "node-gyp": "^13.1.0",
         "rimraf": "^6.0.1",
         "typescript": "^5.7.2",
-        "vitest": "^3.0.0"
+        "vitest": "^4.0.0"
     },
     "engines": {
         "node": ">=18.0.0"

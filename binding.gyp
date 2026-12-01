@@ -61,8 +61,8 @@
               "CLANG_CXX_LIBRARY": "libc++",
               "CLANG_CXX_LANGUAGE_STANDARD": "c++17",
               "MACOSX_DEPLOYMENT_TARGET": "11.0",
-              "OTHER_CFLAGS": ["-fobjc-arc"],
-              "OTHER_CPLUSPLUSFLAGS": ["-fobjc-arc", "-std=c++17"],
+              "OTHER_CFLAGS": ["-fobjc-arc", "-F<(module_root_dir)/deps/syphon"],
+              "OTHER_CPLUSPLUSFLAGS": ["-fobjc-arc", "-std=c++17", "-F<(module_root_dir)/deps/syphon"],
               "FRAMEWORK_SEARCH_PATHS": ["<(module_root_dir)/deps/syphon"],
               "LD_RUNPATH_SEARCH_PATHS": ["@loader_path"]
             },

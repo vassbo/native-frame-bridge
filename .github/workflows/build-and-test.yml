@@ -114,8 +114,15 @@ jobs:
             - name: Build TypeScript
               run: npm run build:ts
 
-            - name: Create N-API prebuild tarball
-              run: npx prebuild -r napi -t 8 --arch=${{ matrix.arch }} --strip
+            - name: Build native addon and package prebuild tarball
+              shell: bash
+              run: |
+                  npx node-gyp rebuild --arch=${{ matrix.arch }}
+                  mkdir -p prebuilds
+                  VERSION=$(node -p "require('./package.json').version")
+                  PLATFORM=$(node -p "process.platform")
+                  TARBALL="prebuilds/native-frame-bridge-v${VERSION}-napi-v8-${PLATFORM}-${{ matrix.arch }}.tar.gz"
+                  tar -czf "$TARBALL" build/Release/native_frame_bridge.node $([ -d build/Release/Syphon.framework ] && echo build/Release/Syphon.framework)
 
             - name: Upload prebuild archive to GitHub Release
               uses: softprops/action-gh-release@v2
